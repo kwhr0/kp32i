@@ -218,8 +218,8 @@ always @(posedge clk)
 		use_sp1 <= use_sp;
 		r_write <= r_w | use_sp;
 		rnum_w <= rnum_a | {4{ use_sp }};
-		r_a <= r_write & rnum_a == rnum_w ? r_in : r[rnum_a];
-		r_b <= r_write & rnum_b == rnum_w ? r_in : r[rnum_b];
+		r_a <= |rnum_a ? r_write & rnum_a == rnum_w ? r_in : r[rnum_a] : 0;
+		r_b <= |rnum_b ? r_write & rnum_b == rnum_w ? r_in : r[rnum_b] : 0;
 		if (r_write) r[rnum_w] <= r_in;
 	end
 
@@ -359,6 +359,6 @@ wire [31:0] _pc = { pc, 2'b00 };
 wire [31:0] _adr = { adr_out, 2'b00 };
 wire [7:0] rwc = clken & r_write === 1 ?
 	rnum_w <= 9 ? rnum_w + "0" : rnum_w + "a" - 10 : "-";
-initial $monitor("%x %b %x %c %x %bM %x %x %x  %b",
+initial $monitor("%x %b %x %c %x %bM %x %x %x %b",
 	_pc, force_nop, insn_in, rwc, r_in, wr, _adr, data_out, data_in, rd);
 endmodule
